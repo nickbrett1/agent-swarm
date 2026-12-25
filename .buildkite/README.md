@@ -7,10 +7,11 @@ Buildkite UI.
 
 ## How a build runs
 
-- **Queue:** `mac-studio-linux` — the pipeline is dispatched to that
-  self-hosted agent, not to a cloud fleet.
+- **Queue:** `linux-ci` — the shared self-hosted CI queue: x86_64 agents
+  natively, with the Mac as emulated spillover.
 - **Image:** `node:22-bookworm` for the build, lint and test steps (public;
-  pick an arm64 image, the fleet is Apple silicon).
+  pinned to `platform: linux/amd64` because the queue mixes x86_64 and
+  emulated Mac hosts and an unpinned multi-arch tag would resolve per host).
 - **Steps:** install, then build, lint and test — in a **single job on purpose**.
   The install is the dominant fixed cost, so it is paid once rather than once
   per step.
