@@ -11,14 +11,16 @@ steps:
   - label: ":hammer: Build and test (node)"
     key: build
     agents:
-      queue: mac-studio-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
-          # The fleet is Apple silicon. Without this, docker resolves a
-          # multi-arch tag to linux/amd64 and runs the whole step emulated (with
-          # a warning, and native modules built for the wrong architecture).
-          platform: linux/arm64
+          # One queue, two host architectures behind it: native on the x86_64
+          # agents, emulated when the job spills over to the Mac. The pin keeps
+          # the step's architecture constant across both; unpinned, a
+          # multi-arch tag would be resolved by whichever daemon picked the job
+          # up, and native modules would be built for that host instead.
+          platform: linux/amd64
           workdir: /workdir
     commands:
       - |
@@ -40,14 +42,16 @@ steps:
       - build
     if: build.branch == "main"
     agents:
-      queue: mac-studio-linux
+      queue: linux-ci
     plugins:
       - docker#v5.13.0:
           image: "node:22-bookworm"
-          # The fleet is Apple silicon. Without this, docker resolves a
-          # multi-arch tag to linux/amd64 and runs the whole step emulated (with
-          # a warning, and native modules built for the wrong architecture).
-          platform: linux/arm64
+          # One queue, two host architectures behind it: native on the x86_64
+          # agents, emulated when the job spills over to the Mac. The pin keeps
+          # the step's architecture constant across both; unpinned, a
+          # multi-arch tag would be resolved by whichever daemon picked the job
+          # up, and native modules would be built for that host instead.
+          platform: linux/amd64
           workdir: /workdir
           environment:
             - DOPPLER_TOKEN
